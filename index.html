@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>To 시안 💌</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #fff;
+  }
+
+  #container {
+    position: relative;
+    height: 100vh;
+  }
+
+  .letter {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+  }
+
+  #yes {
+    padding: 15px 35px;
+    font-size: 20px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  #yes:hover {
+    box-shadow: 0 0 20px #00ff88;
+  }
+
+  #no {
+    position: absolute;
+    padding: 12px 25px;
+    font-size: 18px;
+    background: #f44336;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 20px;
+    animation: floatUp 1s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    to {
+      transform: translateY(-60px);
+      opacity: 0;
+    }
+  }
+
+  #successScreen {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    font-size: 60px;
+    font-weight: bold;
+    background: linear-gradient(45deg, #4CAF50, #00e676);
+    color: white;
+    flex-direction: column;
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <div class="letter">to 시안 😳</div>
+  <h2>3월에 데이트 할래? </h2>
+  <button id="yes">예</button>
+  <button id="no">아니요</button>
+  <div class="letter">from 진혁</div>
+</div>
+
+<div id="successScreen">
+  오예!!!!! 🎉🔥
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const container = document.getElementById("container");
+const successScreen = document.getElementById("successScreen");
+
+let x = window.innerWidth / 2;
+let y = window.innerHeight / 2;
+let vx = 0;
+let vy = 0;
+
+const safeDistance = 150;
+const repelForce = 0.7;
+const friction = 0.98;
+const maxSpeed = 18;
+
+let yesScale = 1;
+
+function randomColor() {
+  const colors = ["#ff5252","#ff9800","#ffeb3b","#00e676","#00b0ff","#e040fb"];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function createHeart(x, y) {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 1000);
+}
+
+function update() {
+  const btnWidth = noBtn.offsetWidth;
+  const btnHeight = noBtn.offsetHeight;
+
+  x += vx;
+  y += vy;
+
+  let collided = false;
+
+  if (x <= 0 || x + btnWidth >= window.innerWidth) {
+    vx *= -1;
+    collided = true;
+  }
+  if (y <= 0 || y + btnHeight >= window.innerHeight) {
+    vy *= -1;
+    collided = true;
+  }
+
+  if (collided) {
+    noBtn.style.background = randomColor();
+  }
+
+  x = Math.max(0, Math.min(window.innerWidth - btnWidth, x));
+  y = Math.max(0, Math.min(window.innerHeight - btnHeight, y));
+
+  vx *= friction;
+  vy *= friction;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("mousemove", (e) => {
+  const btnCenterX = x + noBtn.offsetWidth / 2;
+  const btnCenterY = y + noBtn.offsetHeight / 2;
+
+  const dx = btnCenterX - e.clientX;
+  const dy = btnCenterY - e.clientY;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+
+  if (distance < safeDistance) {
+    const angle = Math.atan2(dy, dx);
+    vx += Math.cos(angle) * repelForce * 10;
+    vy += Math.sin(angle) * repelForce * 10;
+  }
+
+  // 💖 예 버튼 근처 하트 + 적당히 확대 (최대 1.3)
+  const yesRect = yesBtn.getBoundingClientRect();
+  const yesCenterX = yesRect.left + yesRect.width / 2;
+  const yesCenterY = yesRect.top + yesRect.height / 2;
+
+  const yesDistance = Math.sqrt(
+    (yesCenterX - e.clientX) ** 2 +
+    (yesCenterY - e.clientY) ** 2
+  );
+
+  if (yesDistance < 120) {
+    createHeart(e.clientX, e.clientY);
+
+    if (yesScale < 1.3) {
+      yesScale += 0.02;
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+  }
+});
+
+yesBtn.addEventListener("click", () => {
+  container.style.display = "none";
+  successScreen.style.display = "flex";
+});
+
+update();
+</script>
+
+</body>
+</html>
